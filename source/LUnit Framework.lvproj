@@ -818,7 +818,7 @@
 				<Property Name="Destination[9].preserveHierarchy" Type="Bool">true</Property>
 				<Property Name="DestinationCount" Type="Int">19</Property>
 				<Property Name="Source[0].Container.applyDestination" Type="Bool">true</Property>
-				<Property Name="Source[0].itemID" Type="Str">{190DB874-C0B9-41B5-8978-97D474626471}</Property>
+				<Property Name="Source[0].itemID" Type="Str">{76AFA935-3804-44A2-8C94-45416395EB49}</Property>
 				<Property Name="Source[0].type" Type="Str">Container</Property>
 				<Property Name="Source[1].destinationIndex" Type="Int">9</Property>
 				<Property Name="Source[1].itemID" Type="Ref">/My Computer/Core/Result.lvlib</Property>
@@ -849,6 +849,9 @@
 				<Property Name="Source[106].destinationIndex" Type="Int">7</Property>
 				<Property Name="Source[106].itemID" Type="Ref">/My Computer/Framework/Paths.lvlib/Get Index Directory Path.vi</Property>
 				<Property Name="Source[106].type" Type="Str">VI</Property>
+				<Property Name="Source[107].destinationIndex" Type="Int">7</Property>
+				<Property Name="Source[107].itemID" Type="Ref">/My Computer/Framework/Paths.lvlib/Get VI Library Path.vi</Property>
+				<Property Name="Source[107].type" Type="Str">VI</Property>
 				<Property Name="Source[11].destinationIndex" Type="Int">7</Property>
 				<Property Name="Source[11].itemID" Type="Ref">/My Computer/Framework/Parallel Test Runner.lvclass</Property>
 				<Property Name="Source[11].type" Type="Str">Library</Property>
@@ -1363,7 +1366,7 @@
 				<Property Name="Source[99].destinationIndex" Type="Int">7</Property>
 				<Property Name="Source[99].itemID" Type="Ref">/My Computer/Framework/Report Plugin.lvclass/Prepare Path.vi</Property>
 				<Property Name="Source[99].type" Type="Str">VI</Property>
-				<Property Name="SourceCount" Type="Int">107</Property>
+				<Property Name="SourceCount" Type="Int">108</Property>
 			</Item>
 		</Item>
 	</Item>
