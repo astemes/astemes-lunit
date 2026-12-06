@@ -1,4 +1,4 @@
-<VI_Package_Builder_Settings Version="2020.1" Created_Date="2021-03-25 19:33:33" Modified_Date="2026-04-25 13:35:49" Creator="Anton Sundqvist" Comments="" ID="74f3902d53b7d50c57d9f096defca236">
+<VI_Package_Builder_Settings Version="2020.1" Created_Date="2021-03-25 19:33:33" Modified_Date="2026-12-06 20:28:00" Creator="Anton Sundqvist" Comments="" ID="75e71e7a18df1af5e25a3b053bc455d8">
   <Library_General_Settings>
     <Package_File_Name>Astemes_lib_LUnit</Package_File_Name>
     <Library_Version>2.0.0.5</Library_Version>
@@ -14,6 +14,8 @@
     <Product_Name>LUnit</Product_Name>
     <Was_Built>true</Was_Built>
     <Target>LabVIEW</Target>
+    <Package_LabVIEW_Save_Version>false</Package_LabVIEW_Save_Version>
+    <LabVIEW_Save_Version/>
   </Library_General_Settings>
   <Advanced_Settings>
     <Package_Dependencies/>
@@ -51,30 +53,12 @@ Documentation is available on https://lunit.astemes.com.</Description>
       <Copyright>Copyright (c) 2020, Astemes</Copyright>
       <Packager>Anton Sundqvist</Packager>
       <URL>https://lunit.astemes.com</URL>
-      <Release_Notes>With the release of LUnit 2.0, the requirement for test names to begin with the prefix `test` was removed. This has been the most asked for feature since the release of the toolkit, and now we have a stable implementation without compromising performance.
-
-This change is non breaking, and LUnit 2.x can still run tests developed in LUnit 1.x and vice versa.
-However, tests without the `test` prefix will not be discovered in LUnit 1.x and the toolkit will need to be updated to run these.
-
-With the move to 2.x, the reporting plugin design has been updated and improved. This include minar changes to the interface. If you have made custom report plugins for LUnit 1.x, you will need to upgrade these for LUnit 2.x.
-
-
-Fix issue #12, #37 - Remove requirement for "test" prefix for test methods
-Fix issue #29 - Support for Cobertura code coverage report through plugin
-Fix issue #42 - Inconsisten aggregated results when broken test run from API
-Fix Issue #43 - Fix xml report inconsistency when using Skip.vi to
-Fix issue #46 - Limit recursion depth when using diff tool on large data structures
-Fix issue #47 - Edge case where running a vi could cause results to be reported twice
-Fix issue #48 - Edge case where modal window could prevent shift press from being captured by UI
-Fix issue #49 - Test ordering in UI reflects ordering in Tes Case lvclass
-Fix issue #50 - Improved readability of descriptions when comparing clusters - no more xml mess
-Fix issue #52 - Support for running only failed methods using the parameterized test add-on
-Fix issue #56 - Support for running multiple report types simultaneously
-Fix issue #57 - Aborting Parallel tests now stops immediately
-Fix issue #60 - Fix Suite result inconsistency if failed result followed by skip
-
-Additionally, the test discovery has been improved significantly which makes the UI even snappier.
-The improved test cache mechanism improves load time for the Parameterized add-on.</Release_Notes>
+      <Release_Notes>- #61 Pass if Equal now takes signed vs. unsigned type into account
+- #62 VIPM install failing on Linux (Ubuntu 24.04, LV 26Q1): 
+- #67 Compare Variants.vim now breaks at edit time if a Time Stamp is wired to the Delta input, and Time Stamp comparison has new tests.
+- #68 Some UI splitters weren't locked; now fixed.
+- #70 Parameterized test results were attached to the wrong test case in the results tree. (Parameterized add-on)
+- #71 Support for LVAddons installed outside the LabVIEW folder (lvpm venvs): vi.lib is now resolved from the current VI's path instead of with the native vi.lib function, and the build spec places the new helper correctly. </Release_Notes>
     </Description>
     <Destinations>
       <Toolkit_VIs>
@@ -444,7 +428,7 @@ The improved test cache mechanism improves load time for the Parameterized add-o
         <Path>..\builds\LUnit\vi.lib\Astemes\LUnit\Palette\Fail If Equal.vim</Path>
         <VI_Title/>
       </Items_Data>
-      <GUID>508E39B15C9FAB79002C3D4E4BDB7B4E</GUID>
+      <GUID>8BF12EB4EEDCE380D4283FA002B434E2</GUID>
     </Functions_Palette_Data>
     <Functions_Palette_Data>
       <Parent_Palette_Index>0</Parent_Palette_Index>
@@ -549,7 +533,7 @@ The improved test cache mechanism improves load time for the Parameterized add-o
         <Path>..\builds\LUnit\vi.lib\Astemes\LUnit\Palette\Advanced Assertions\Fail If In Collection.vim</Path>
         <VI_Title/>
       </Items_Data>
-      <GUID>51B926517DC4950B9F9F4831B2F52D90</GUID>
+      <GUID>1695B103AA960FCA7002584701ABA519</GUID>
     </Functions_Palette_Data>
     <Functions_Palette_Data>
       <Parent_Palette_Index>0</Parent_Palette_Index>
@@ -584,7 +568,7 @@ The improved test cache mechanism improves load time for the Parameterized add-o
         <Path>..\builds\LUnit\vi.lib\Astemes\LUnit\Palette\API\LUnit Run Tests.vi</Path>
         <VI_Title/>
       </Items_Data>
-      <GUID>7A01633E7307785E18A6A4663ECA1303</GUID>
+      <GUID>AFEFB037DA9AA1C351D560270FEACA1D</GUID>
     </Functions_Palette_Data>
   </Library_Palette_Definition>
 </VI_Package_Builder_Settings>
