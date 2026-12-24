@@ -1,0 +1,85 @@
+# Trial of lvci with real LabVIEW. Lives on this branch only and publishes nothing.
+name: lvci trial
+on:
+  push:
+    branches: [claude/project-thread-ymz1v7]
+permissions:
+  contents: read
+concurrency:
+  group: lv2020
+  cancel-in-progress: false
+jobs:
+  trial:
+    runs-on: lv2020
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-github-actions
+          ref: claude/project-thread-ymz1v7
+          path: .lvci
+          persist-credentials: false
+      - name: Versions
+        run: |
+          "PowerShell $($PSVersionTable.PSVersion)"
+          foreach ($name in 'LabVIEWCLI', 'vipm') {
+            $command = Get-Command $name -ErrorAction SilentlyContinue
+            "${name}: $(if ($command) { "$($command.Path) $($command.Version)" } else { 'not on PATH' })"
+          }
+          "LabVIEW: $env:LabVIEWPath $((Get-Item $env:LabVIEWPath).VersionInfo.FileVersion)"
+          Get-ChildItem "${env:ProgramFiles(x86)}\JKI", "$env:ProgramFiles\JKI" -Recurse -Filter '*.exe' -ErrorAction SilentlyContinue |
+            ForEach-Object { "$($_.FullName) $($_.VersionInfo.FileVersion)" }
+          exit 0
+      - name: Close when nothing is open
+        run: .\.lvci\lvci\lvci.ps1 close
+      - name: Test
+        run: .\.lvci\lvci\lvci.ps1 test -Path tests
+      - name: Test again with LabVIEW open
+        if: ${{ !cancelled() }}
+        run: .\.lvci\lvci\lvci.ps1 test -Path tests
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: .\.lvci\lvci\lvci.ps1 build -Path 'source\LUnit Framework.lvproj' -BuildSpec LUnit -Operation ExecuteVersionedBuildSpec
+      - name: Package, with CPU use every 10 s
+        if: ${{ !cancelled() }}
+        run: |
+          # Shows whether the five minutes are work or waiting.
+          $sampler = Start-Job {
+            while ($true) {
+              $use = Get-Process LabVIEW, 'VI Package Manager', 'VIPM*', vipm, LabVIEWCLI -ErrorAction SilentlyContinue |
+                ForEach-Object { "$($_.ProcessName)=$([Math]::Round($_.CPU, 1)) s '$($_.MainWindowTitle)'" }
+              "$(Get-Date -Format HH:mm:ss) $($use -join '; ')"
+              Start-Sleep 10
+            }
+          }
+          .\.lvci\lvci\lvci.ps1 vip -Path source\LUnit.vipb -LabVIEWVersion 20.0 -Version 0.0.1
+          $code = $LASTEXITCODE
+          Stop-Job $sampler
+          Receive-Job $sampler
+          Get-ChildItem builds\VIPM -ErrorAction SilentlyContinue |
+            ForEach-Object { "$($_.LastWriteTime.ToString('HH:mm:ss')) $($_.Name) $($_.Length)" }
+          exit $code
+      - name: Time limit
+        if: ${{ !cancelled() }}
+        run: |
+          .\.lvci\lvci\lvci.ps1 test -Path tests -TimeoutMinutes 0.2 -ReportPath logs\timeout.xml
+          if ($LASTEXITCODE -ne 124) { throw "Expected exit code 124, got $LASTEXITCODE" }
+          Start-Sleep 3
+          if (Get-Process LabVIEW -ErrorAction SilentlyContinue) { throw 'LabVIEW is still running' }
+          exit 0
+      - name: Test after the time limit was hit
+        if: ${{ !cancelled() }}
+        run: .\.lvci\lvci\lvci.ps1 test -Path tests
+      - name: Close
+        if: ${{ !cancelled() }}
+        run: .\.lvci\lvci\lvci.ps1 close
+      - name: Result files
+        if: always()
+        run: Get-ChildItem "$env:RUNNER_TEMP\lvci\*.json" | Sort-Object LastWriteTime | ForEach-Object { Get-Content -Raw $_ }
