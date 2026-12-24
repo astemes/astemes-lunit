@@ -1,0 +1,11 @@
+name: VI diff
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  vidiff:
+    permissions:
+      contents: write        # to publish the report on GitHub Pages
+      pull-requests: write   # to link the report from the pull request
+    uses: astemes/astemes-github-actions/.github/workflows/vidiff.yml@claude/project-thread-ujlp2a
