@@ -1,10 +1,13 @@
-# Trial of lvci with real LabVIEW. Lives on this branch only and publishes nothing.
+# Trial of the actions that run through lvci, with real LabVIEW. The inputs are the ones that
+# ci.yml and release.yml use. Lives on this branch only and publishes nothing.
 name: lvci trial
 on:
   push:
     branches: [claude/project-thread-ymz1v7]
 permissions:
   contents: read
+  checks: write
+  statuses: write
 concurrency:
   group: lv2020
   cancel-in-progress: false
@@ -12,74 +15,48 @@ jobs:
   trial:
     runs-on: lv2020
     timeout-minutes: 45
-    defaults:
-      run:
-        shell: powershell
     steps:
       - uses: actions/checkout@v6
         with:
           submodules: recursive
           persist-credentials: false
-      - uses: actions/checkout@v6
+      - name: Unit tests
+        uses: astemes/astemes-github-actions/runLUnit@claude/switch-to-lvci
         with:
-          repository: astemes/astemes-github-actions
-          ref: claude/project-thread-ymz1v7
-          path: .lvci
-          persist-credentials: false
-      - name: Versions
-        run: |
-          "PowerShell $($PSVersionTable.PSVersion)"
-          foreach ($name in 'LabVIEWCLI', 'vipm') {
-            $command = Get-Command $name -ErrorAction SilentlyContinue
-            "${name}: $(if ($command) { "$($command.Path) $($command.Version)" } else { 'not on PATH' })"
-          }
-          "LabVIEW: $env:LabVIEWPath $((Get-Item $env:LabVIEWPath).VersionInfo.FileVersion)"
-          Get-ChildItem "${env:ProgramFiles(x86)}\JKI", "$env:ProgramFiles\JKI" -Recurse -Filter '*.exe' -ErrorAction SilentlyContinue |
-            ForEach-Object { "$($_.FullName) $($_.VersionInfo.FileVersion)" }
-          exit 0
-      - name: Close when nothing is open
-        run: .\.lvci\lvci\lvci.ps1 close
-      - name: Test
-        run: .\.lvci\lvci\lvci.ps1 test -Path tests
-      - name: Test again with LabVIEW open
-        if: ${{ !cancelled() }}
-        run: .\.lvci\lvci\lvci.ps1 test -Path tests
+          project-path: "tests"
       - name: Build
+        id: build
         if: ${{ !cancelled() }}
-        run: .\.lvci\lvci\lvci.ps1 build -Path 'source\LUnit Framework.lvproj' -BuildSpec LUnit -Operation ExecuteVersionedBuildSpec
-      - name: Package, with CPU use every 10 s
+        uses: astemes/astemes-github-actions/buildLVBuildSpec@claude/switch-to-lvci
+        with:
+          project-path: "source\\LUnit Framework.lvproj"
+          build-spec: "LUnit"
+      - name: Build VIP
+        id: build-vip
         if: ${{ !cancelled() }}
-        run: |
-          # Shows whether the five minutes are work or waiting.
-          $sampler = Start-Job {
-            while ($true) {
-              $use = Get-Process LabVIEW, 'VI Package Manager', 'VIPM*', vipm, LabVIEWCLI -ErrorAction SilentlyContinue |
-                ForEach-Object { "$($_.ProcessName)=$([Math]::Round($_.CPU, 1)) s '$($_.MainWindowTitle)'" }
-              "$(Get-Date -Format HH:mm:ss) $($use -join '; ')"
-              Start-Sleep 10
-            }
-          }
-          .\.lvci\lvci\lvci.ps1 vip -Path source\LUnit.vipb -LabVIEWVersion 20.0 -Version 0.0.1
-          $code = $LASTEXITCODE
-          Stop-Job $sampler
-          Receive-Job $sampler
-          Get-ChildItem builds\VIPM -ErrorAction SilentlyContinue |
-            ForEach-Object { "$($_.LastWriteTime.ToString('HH:mm:ss')) $($_.Name) $($_.Length)" }
-          exit $code
-      - name: Time limit
+        uses: astemes/astemes-github-actions/buildVIPackage@claude/switch-to-lvci
+        with:
+          vipb-path: "source\\LUnit.vipb"
+          lv-version: "20.0"
+          pkg-version: "0.0.1"
+      - name: Clear compile cache
         if: ${{ !cancelled() }}
-        run: |
-          .\.lvci\lvci\lvci.ps1 test -Path tests -TimeoutMinutes 0.2 -ReportPath logs\timeout.xml
-          if ($LASTEXITCODE -ne 124) { throw "Expected exit code 124, got $LASTEXITCODE" }
-          Start-Sleep 3
-          if (Get-Process LabVIEW -ErrorAction SilentlyContinue) { throw 'LabVIEW is still running' }
-          exit 0
-      - name: Test after the time limit was hit
+        uses: astemes/astemes-github-actions/clearCompileCache@claude/switch-to-lvci
+      - name: Mass compile
         if: ${{ !cancelled() }}
-        run: .\.lvci\lvci\lvci.ps1 test -Path tests
-      - name: Close
+        uses: astemes/astemes-github-actions/massCompile@claude/switch-to-lvci
+        with:
+          path: "source\\Core"
+          fail_workflow: "false"
+      - name: Close LabVIEW
         if: ${{ !cancelled() }}
-        run: .\.lvci\lvci\lvci.ps1 close
-      - name: Result files
+        uses: astemes/astemes-github-actions/closeLabVIEW@claude/switch-to-lvci
+      - name: Outputs
         if: always()
-        run: Get-ChildItem "$env:RUNNER_TEMP\lvci\*.json" | Sort-Object LastWriteTime | ForEach-Object { Get-Content -Raw $_ }
+        shell: powershell
+        run: |
+          "build: '$env:BUILD'"
+          "vip:   '$env:VIP' exists: $(Test-Path -LiteralPath $env:VIP)"
+        env:
+          BUILD: ${{ steps.build.outputs.artifact-path }}
+          VIP: ${{ steps.build-vip.outputs.artifact-path }}
