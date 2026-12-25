@@ -1,3 +1,5 @@
+# Shows what changed in the VIs, in a report that opens without LabVIEW. Options and details:
+# https://github.com/astemes/astemes-github-actions/blob/main/vidiff/README.md
 name: VI diff
 on:
   pull_request:
