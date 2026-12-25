@@ -1,62 +1,27 @@
-# Trial of the actions that run through lvci, with real LabVIEW. The inputs are the ones that
-# ci.yml and release.yml use. Lives on this branch only and publishes nothing.
+# Trial of the reusable workflows for new repositories. Lives on this branch only.
+# Outside a tag, releaseFile does nothing, so the release workflow publishes nothing here.
 name: lvci trial
 on:
   push:
     branches: [claude/project-thread-ymz1v7]
 permissions:
   contents: read
-  checks: write
-  statuses: write
 concurrency:
   group: lv2020
   cancel-in-progress: false
 jobs:
-  trial:
-    runs-on: lv2020
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: recursive
-          persist-credentials: false
-      - name: Unit tests
-        uses: astemes/astemes-github-actions/runLUnit@claude/switch-to-lvci
-        with:
-          project-path: "tests"
-      - name: Build
-        id: build
-        if: ${{ !cancelled() }}
-        uses: astemes/astemes-github-actions/buildLVBuildSpec@claude/switch-to-lvci
-        with:
-          project-path: "source\\LUnit Framework.lvproj"
-          build-spec: "LUnit"
-      - name: Build VIP
-        id: build-vip
-        if: ${{ !cancelled() }}
-        uses: astemes/astemes-github-actions/buildVIPackage@claude/switch-to-lvci
-        with:
-          vipb-path: "source\\LUnit.vipb"
-          lv-version: "20.0"
-          pkg-version: "0.0.1"
-      - name: Clear compile cache
-        if: ${{ !cancelled() }}
-        uses: astemes/astemes-github-actions/clearCompileCache@claude/switch-to-lvci
-      - name: Mass compile
-        if: ${{ !cancelled() }}
-        uses: astemes/astemes-github-actions/massCompile@claude/switch-to-lvci
-        with:
-          path: "source\\Core"
-          fail_workflow: "false"
-      - name: Close LabVIEW
-        if: ${{ !cancelled() }}
-        uses: astemes/astemes-github-actions/closeLabVIEW@claude/switch-to-lvci
-      - name: Outputs
-        if: always()
-        shell: powershell
-        run: |
-          "build: '$env:BUILD'"
-          "vip:   '$env:VIP' exists: $(Test-Path -LiteralPath $env:VIP)"
-        env:
-          BUILD: ${{ steps.build.outputs.artifact-path }}
-          VIP: ${{ steps.build-vip.outputs.artifact-path }}
+  test:
+    permissions: { contents: read, checks: write, statuses: write }
+    uses: astemes/astemes-github-actions/.github/workflows/labview-test.yml@v1
+    with:
+      runner: lv2020
+  release:
+    needs: test
+    permissions: { contents: write, checks: write, statuses: write }
+    uses: astemes/astemes-github-actions/.github/workflows/labview-release.yml@v1
+    with:
+      runner: lv2020
+      project: source\LUnit Framework.lvproj
+      build-spec: LUnit
+      vipb: source\LUnit.vipb
+      labview-version: "20.0"
