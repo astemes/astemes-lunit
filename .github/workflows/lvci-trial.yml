@@ -1,27 +1,49 @@
-# Trial of the reusable workflows for new repositories. Lives on this branch only.
-# Outside a tag, releaseFile does nothing, so the release workflow publishes nothing here.
+# Trial of per-test log lines in runLUnit and lvci. Lives on this branch only and publishes nothing.
 name: lvci trial
 on:
   push:
     branches: [claude/project-thread-ymz1v7]
 permissions:
   contents: read
+  checks: write
+  statuses: write
 concurrency:
   group: lv2020
   cancel-in-progress: false
 jobs:
   test:
-    permissions: { contents: read, checks: write, statuses: write }
-    uses: astemes/astemes-github-actions/.github/workflows/labview-test.yml@v1
-    with:
-      runner: lv2020
-  release:
-    needs: test
-    permissions: { contents: write, checks: write, statuses: write }
-    uses: astemes/astemes-github-actions/.github/workflows/labview-release.yml@v1
-    with:
-      runner: lv2020
-      project: source\LUnit Framework.lvproj
-      build-spec: LUnit
-      vipb: source\LUnit.vipb
-      labview-version: "20.0"
+    runs-on: lv2020
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-github-actions
+          ref: claude/project-thread-ymz1v7
+          path: .lvci
+      - uses: actions/checkout@v6
+        with:
+          repository: astemes/astemes-lunit-cli
+          path: .lunit-cli
+      - name: Installed LUnit CLI, through runLUnit
+        uses: astemes/astemes-github-actions/runLUnit@claude/project-thread-ymz1v7
+        with:
+          path: tests
+      - name: Installed LUnit CLI, forced timeout
+        run: .\.lvci\lvci\lvci.ps1 test -Path tests -ReportPath trial\old.xml -TimeoutMinutes 0.25 -WarnOnly
+      - name: New LUnit CLI
+        run: |
+          $w = $env:GITHUB_WORKSPACE
+          .\.lvci\lvci\lvci.ps1 run -Operation LUnitCLI -OperationArguments '-AdditionalOperationDirectory', "$w\.lunit-cli\source", '-ProjectPath', "$w\tests", '-ReportPath', "$w\trial\new.xml", '-ClearIndex', 'TRUE'
+      - name: New LUnit CLI, forced timeout
+        run: |
+          $w = $env:GITHUB_WORKSPACE
+          .\.lvci\lvci\lvci.ps1 run -Operation LUnitCLI -OperationArguments '-AdditionalOperationDirectory', "$w\.lunit-cli\source", '-ProjectPath', "$w\tests", '-ReportPath', "$w\trial\new2.xml", '-ClearIndex', 'TRUE' -TimeoutMinutes 0.25 -WarnOnly
+      - name: Close LabVIEW
+        if: always()
+        run: .\.lvci\lvci\lvci.ps1 close
