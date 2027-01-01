@@ -48,7 +48,22 @@ Likewise, a test case will produce an error result if one or more of the asserti
 A test runner is a process executing a Test Suite and collecting the results.
 LUnit supports spawning multiple parallel test runners, which can significantly reduce the test time for large test suites.
 Test runners may run in separate threads and can leverage a multithreaded processor to run tests concurrently.
-When the Parallel Test Runner is enabled, tests are grouped into one suite for each Test Case class and all these are then executed in separate threads.
+When the Parallel Test Runner is enabled, tests are grouped into one suite for each Test Case class.
+A number of test runners execute these suites concurrently, and each runner picks the next class as soon as it has finished the previous one.
+Test methods within a class always run one after another.
+
+By default there is one test runner for each logical processor.
+Tests that mostly wait, for example for an instrument, can benefit from more runners than that.
+Tests sharing a limited resource may need fewer.
+The number of runners is set in the LUnit `config.ini` file, where `0` selects the default:
+
+```ini
+[Parallel Test Runner]
+maxRunners_int = "12"
+```
+
+At most 64 runners are used.
+The file is located in `Astemes\LUnit` in the public documents folder on Windows and in `~/.astemes/lunit` on Linux.
 
 ## Test Finder
 
