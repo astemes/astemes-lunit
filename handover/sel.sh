@@ -1,0 +1,3 @@
+#!/bin/bash
+# sel.sh NAME path x,y : place a VI through palette "Select a VI..." (palette moved to 1400,20)
+/tmp/claude-0/s/882481090479/scratchpad/gui.sh $1 "w=\$(xdotool search --onlyvisible --name '^Functions'); xdotool windowraise \$w; xdotool mousemove $PX $PY click 1; sleep 1.2; w=\$(xdotool search --onlyvisible --name 'Select the VI to Open'); [ -z \"\$w\" ] && w=\$(xdotool getactivewindow); xdotool getwindowname \$w; xdotool windowmove \$w 700 260; sleep .5; xdotool mousemove 890 610 click --repeat 3 1; sleep .3; xdotool type --delay 20 \"$2\"; sleep .3; xdotool key Return; sleep 1.5; xdotool mousemove ${3/,/ }; sleep .3; xdotool click 1; sleep .4"

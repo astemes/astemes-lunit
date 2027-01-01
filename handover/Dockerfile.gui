@@ -1,0 +1,5 @@
+FROM nationalinstruments/labview:2026q3-linux
+COPY ca.crt /tmp/ca.crt
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null; \
+ printf 'Acquire::https::CAInfo "/tmp/ca.crt";\n' > /etc/apt/apt.conf.d/99ca; \
+ apt-get update -qq && apt-get install -y -qq --no-install-recommends xdotool imagemagick openbox xclip x11-utils >/dev/null

@@ -1,0 +1,2 @@
+FROM lvgui
+COPY lunit/ /usr/local/natinst/LabVIEW-2026-64/
